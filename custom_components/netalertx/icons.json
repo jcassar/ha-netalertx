@@ -1,0 +1,21 @@
+{
+  "entity": {
+    "sensor": {
+      "all": { "default": "mdi:lan" },
+      "online": { "default": "mdi:lan-connect" },
+      "offline": { "default": "mdi:lan-disconnect" },
+      "down": { "default": "mdi:alert-circle-outline" },
+      "new": { "default": "mdi:new-box" },
+      "favorites": { "default": "mdi:star-outline" },
+      "archived": { "default": "mdi:archive-outline" },
+      "last_event": { "default": "mdi:history" }
+    }
+  },
+  "services": {
+    "acknowledge": { "service": "mdi:check-circle-outline" },
+    "acknowledge_all": { "service": "mdi:check-all" },
+    "archive": { "service": "mdi:archive-arrow-down-outline" },
+    "wake_on_lan": { "service": "mdi:power" },
+    "trigger_scan": { "service": "mdi:radar" }
+  }
+}

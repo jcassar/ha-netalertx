@@ -1,0 +1,67 @@
+acknowledge:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: netalertx
+    mac:
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+          multiple: true
+
+acknowledge_all:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: netalertx
+
+archive:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: netalertx
+    mac:
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+          multiple: true
+    archived:
+      default: true
+      selector:
+        boolean:
+
+wake_on_lan:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: netalertx
+    mac:
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+
+trigger_scan:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: netalertx
+    scan_type:
+      default: ARPSCAN
+      selector:
+        select:
+          translation_key: scan_type
+          options:
+            - ARPSCAN
+            - NMAPDEV
+            - NMAP
+            - INTRNT
+            - AVAHISCAN
+            - NBTSCAN

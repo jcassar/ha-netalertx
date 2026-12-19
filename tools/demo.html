@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- The card on made-up data, outside Home Assistant, for the README's screenshots and quick looks:
+     python -m http.server 8797 (in the repository), then http://127.0.0.1:8797/tools/demo.html
+     Every name, address and MAC below is invented (documentation addresses 192.0.2.x, local MACs 02:...).
+     Copyright (c) 2026 Cassar & Son Industries L.L.C. SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NetAlertX card demo</title>
+<style>
+  :root { --primary-color: #03a9f4; --primary-text-color: #212121; --secondary-text-color: #727272; --divider-color: #e0e0e0;
+    --card-background-color: #fff; --secondary-background-color: #f5f5f5; --success-color: #43a047; --error-color: #db4437;
+    --info-color: #039be5; --warning-color: #ffa600; --disabled-color: #9e9e9e; --text-primary-color: #fff; }
+  body.dark { --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --divider-color: #333; --card-background-color: #1c1c1c;
+    --secondary-background-color: #282828; background: #111; }
+  body { font-family: Roboto, "Segoe UI", sans-serif; background: #fafafa; margin: 0; padding: 24px; color: var(--primary-text-color); }
+  .wrap { max-width: 780px; margin: auto; }
+  ha-card { display: block; background: var(--card-background-color); border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+  if (!customElements.get("ha-card")) customElements.define("ha-card", class extends HTMLElement {});
+  const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
+  const dev = (i, name, vendor, status, extra = {}) => ({
+    mac: `02:00:5e:10:00:${String(i).padStart(2, "0")}`, name, ip: `192.0.2.${i}`, vendor, fqdn: `${name.toLowerCase().replace(/\s+/g, "-")}.home.lan`,
+    type: extra.type || "", owner: "", group: "", location: extra.location || "", first_seen: ago(60 * 24 * (40 + i)),
+    last_seen: status === "online" ? ago(1) : ago(extra.away || 300), status, new: !!extra.new, favorite: !!extra.favorite,
+    alert_down: status === "down", flapping: false, static_ip: !!extra.static_ip, parent: "", comments: "",
+  });
+  const devices = [
+    dev(1, "Router", "Example Networks", "online", { favorite: true, static_ip: true, type: "Router", location: "Office" }),
+    dev(2, "Access point", "Example Networks", "online", { type: "AP", location: "Hall" }),
+    dev(10, "Living room TV", "Screens Inc", "online", { type: "TV" }),
+    dev(11, "Kitchen speaker", "Audio Co", "online"),
+    dev(12, "Laptop", "Notebook Corp", "online", { type: "Laptop" }),
+    dev(13, "Phone", "Handset Ltd", "online", { type: "Phone" }),
+    dev(20, "Thermostat", "Climate Labs", "online", { location: "Hall" }),
+    dev(21, "Garage door", "Opener Works", "online"),
+    dev(30, "Printer", "Inkjet Co", "offline", { away: 60 * 26 }),
+    dev(31, "Tablet", "Slate Devices", "offline", { away: 95 }),
+    dev(40, "Security camera", "Lens Systems", "down", { away: 42, location: "Porch" }),
+    dev(50, "Unknown device", "Unknown", "online", { new: true }),
+    dev(51, "Smart plug", "Plug Makers", "online", { new: true }),
+  ];
+  const totals = { all: devices.length, online: devices.filter((d) => d.status === "online").length,
+    offline: devices.filter((d) => d.status !== "online").length, down: 1, new: 2, favorites: 1, archived: 0 };
+  const ev = (min, type, d) => ({ time: ago(min), type, mac: d.mac, ip: d.ip, info: "", name: d.name });
+  const events = [ev(2, "New Device", devices[12]), ev(3, "Connected", devices[12]), ev(9, "Connected", devices[5]),
+    ev(42, "Device Down", devices[10]), ev(60, "Disconnected", devices[9]), ev(95, "New Device", devices[11]), ev(130, "Connected", devices[4])];
+  const data = { entry_id: "demo", title: "NetAlertX (demo)", ui_url: "http://192.0.2.1:20211", version: "26.12.0", available: true,
+    updated: ago(0.3), totals, devices, events };
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") document.body.classList.add("dark");
+  const hass = {
+    user: { is_admin: true }, locale: { language: "en" }, language: "en",
+    connection: { subscribeMessage: async (cb) => { cb(data); return () => {}; }, sendMessagePromise: async () => ({ entries: [{ entry_id: "demo", title: "NetAlertX (demo)" }] }) },
+    callService: async () => {},
+  };
+  const s = document.createElement("script");
+  s.src = `../custom_components/netalertx/frontend/netalertx-card.js?t=${Date.now()}`;
+  s.onload = () => {
+    const card = document.createElement("netalertx-card");
+    const config = { title: "Network", columns: (params.get("columns") || "ip,vendor,last_seen").split(","), max_events: 6, list_height: 520 };
+    if (params.get("filter")) config.filter = params.get("filter");
+    card.setConfig(config);
+    document.getElementById("wrap").append(card);
+    card.hass = hass;
+    if (params.get("detail")) setTimeout(() => card._openDetail(devices[Number(params.get("detail"))].mac), 100);
+  };
+  document.head.append(s);
+</script>
+</body>
+</html>

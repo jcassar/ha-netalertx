@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NetAlertX",
+        "description": "Home Assistant reads NetAlertX through its API, which NetAlertX serves on port 20212. Copy the API token from NetAlertX: **Settings > Core > General > API token**.",
+        "data": {
+          "url": "API URL",
+          "api_token": "API token"
+        },
+        "data_description": {
+          "url": "NetAlertX's API address with its port, such as {example_url} (the web UI is on 20211, the API on 20212).",
+          "api_token": "The API_TOKEN setting of NetAlertX."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New NetAlertX API token",
+        "description": "NetAlertX at {url} refused the API token: it was changed. Copy the current one (Settings > Core > General > API token) and paste it here.",
+        "data": {
+          "api_token": "API token"
+        }
+      },
+      "reconfigure": {
+        "title": "NetAlertX",
+        "description": "A new address or API token for the same NetAlertX.",
+        "data": {
+          "url": "API URL",
+          "api_token": "API token"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "That is not a web address (http:// or https://).",
+      "invalid_auth": "NetAlertX refused the API token. Check it was copied whole.",
+      "cannot_connect": "NetAlertX did not answer at that address. Check the port: the API is on 20212.",
+      "not_netalertx": "Something answered, but not NetAlertX's API. Check the address and port.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This NetAlertX is already set up.",
+      "reauth_successful": "The new API token works.",
+      "reconfigure_successful": "Saved.",
+      "wrong_instance": "That address is another NetAlertX (another node name)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "NetAlertX options",
+        "description": "The web UI's address for the card's links, how often NetAlertX is read, and how far back the recent events go.",
+        "data": {
+          "ui_url": "Web UI URL",
+          "scan_interval": "Reading interval",
+          "event_hours": "Recent events window"
+        },
+        "data_description": {
+          "ui_url": "Where \"Open in NetAlertX\" goes. Empty: the API's host on port 20211.",
+          "scan_interval": "How often Home Assistant reads the devices and events. NetAlertX itself scans on its own schedule.",
+          "event_hours": "The card and the last event sensor show events from this many hours back."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "That is not a web address (http:// or https://)."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "all": { "name": "Devices" },
+      "online": { "name": "Online" },
+      "offline": { "name": "Offline" },
+      "down": { "name": "Down" },
+      "new": { "name": "New devices" },
+      "favorites": { "name": "Favorites" },
+      "archived": { "name": "Archived" },
+      "last_event": {
+        "name": "Last event",
+        "state_attributes": {
+          "type": { "name": "Type" },
+          "name": { "name": "Device" },
+          "ip": { "name": "IP address" },
+          "mac": { "name": "MAC address" }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "NetAlertX refused the API token."
+    },
+    "cannot_connect": {
+      "message": "NetAlertX did not answer: {error}"
+    },
+    "update_failed": {
+      "message": "Reading NetAlertX failed: {error}"
+    },
+    "entry_not_found": {
+      "message": "No NetAlertX is set up and loaded with that config entry."
+    },
+    "entry_ambiguous": {
+      "message": "Several NetAlertX are set up: say which with config_entry_id."
+    },
+    "action_failed": {
+      "message": "NetAlertX refused the action: {error}"
+    }
+  },
+  "selector": {
+    "scan_type": {
+      "options": {
+        "ARPSCAN": "ARP scan",
+        "NMAPDEV": "Nmap device scan",
+        "NMAP": "Nmap port scan",
+        "INTRNT": "Internet IP check",
+        "AVAHISCAN": "Avahi (mDNS) names",
+        "NBTSCAN": "NetBIOS names"
+      }
+    }
+  },
+  "services": {
+    "acknowledge": {
+      "name": "Acknowledge new device",
+      "description": "Marks devices as no longer new in NetAlertX.",
+      "fields": {
+        "config_entry_id": { "name": "NetAlertX", "description": "Which NetAlertX, when there are several." },
+        "mac": { "name": "MAC address", "description": "The devices' MAC addresses." }
+      }
+    },
+    "acknowledge_all": {
+      "name": "Acknowledge all new devices",
+      "description": "Marks every new device as no longer new.",
+      "fields": {
+        "config_entry_id": { "name": "NetAlertX", "description": "Which NetAlertX, when there are several." }
+      }
+    },
+    "archive": {
+      "name": "Archive device",
+      "description": "Archives devices (hidden from the lists and counts), or brings them back.",
+      "fields": {
+        "config_entry_id": { "name": "NetAlertX", "description": "Which NetAlertX, when there are several." },
+        "mac": { "name": "MAC address", "description": "The devices' MAC addresses." },
+        "archived": { "name": "Archived", "description": "Off to bring the devices back." }
+      }
+    },
+    "wake_on_lan": {
+      "name": "Wake-on-LAN",
+      "description": "Sends a Wake-on-LAN packet to a device, from NetAlertX's host.",
+      "fields": {
+        "config_entry_id": { "name": "NetAlertX", "description": "Which NetAlertX, when there are several." },
+        "mac": { "name": "MAC address", "description": "The device to wake." }
+      }
+    },
+    "trigger_scan": {
+      "name": "Scan now",
+      "description": "Runs a NetAlertX scan plugin now instead of waiting for its schedule.",
+      "fields": {
+        "config_entry_id": { "name": "NetAlertX", "description": "Which NetAlertX, when there are several." },
+        "scan_type": { "name": "Scan", "description": "The scan plugin to run." }
+      }
+    }
+  }
+}
