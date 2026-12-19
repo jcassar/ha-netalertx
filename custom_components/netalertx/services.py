@@ -44,7 +44,9 @@ ARCHIVE_SCHEMA = vol.Schema(
     {**ENTRY, vol.Required(ATTR_MAC): vol.All(cv.ensure_list, [_mac]), vol.Optional(ATTR_ARCHIVED, default=True): cv.boolean}
 )
 WOL_SCHEMA = vol.Schema({**ENTRY, vol.Required(ATTR_MAC): _mac})
-SCAN_SCHEMA = vol.Schema({**ENTRY, vol.Optional(ATTR_SCAN_TYPE, default="ARPSCAN"): vol.In(SCAN_TYPES)})
+SCAN_SCHEMA = vol.Schema(
+    {**ENTRY, vol.Optional(ATTR_SCAN_TYPE, default="arpscan"): vol.All(cv.string, vol.Lower, vol.In(SCAN_TYPES))}
+)
 ALL_SCHEMA = vol.Schema(ENTRY)
 
 

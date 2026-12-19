@@ -54,7 +54,7 @@ async def test_wake_on_lan_and_scan(hass: HomeAssistant, setup_integration: Mock
         DOMAIN, "wake_on_lan", {"mac": "aa:00:00:00:00:03"}, blocking=True, return_response=True
     )
     assert result == {"output": "Sent magic packet to aa:00:00:00:00:03"}
-    await hass.services.async_call(DOMAIN, "trigger_scan", {"scan_type": "NMAPDEV"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "trigger_scan", {"scan_type": "NMAPDEV"}, blocking=True)  # capitals as NetAlertX writes them
     assert ("POST", "/nettools/trigger-scan", {"type": "NMAPDEV"}) in netalertx.calls
 
 

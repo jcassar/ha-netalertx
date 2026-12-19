@@ -13,7 +13,7 @@ colons or dashes, in either case.
 | `netalertx.acknowledge_all` | | Marks every new device as no longer new. |
 | `netalertx.archive` | `mac`, `archived` (default true) | Archives devices (out of the lists and counts), or brings them back. |
 | `netalertx.wake_on_lan` | `mac` | Sends a Wake-on-LAN packet from NetAlertX's host. Answers NetAlertX's `output`. |
-| `netalertx.trigger_scan` | `scan_type` (default `ARPSCAN`) | Runs a scan now: `ARPSCAN`, `NMAPDEV`, `NMAP`, `INTRNT`, `AVAHISCAN`, `NBTSCAN`. |
+| `netalertx.trigger_scan` | `scan_type` (default `arpscan`) | Runs a scan now: `arpscan`, `nmapdev`, `nmap`, `intrnt`, `avahiscan`, `nbtscan`. |
 
 ```yaml
 action: netalertx.wake_on_lan

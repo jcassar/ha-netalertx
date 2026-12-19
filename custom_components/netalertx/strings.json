@@ -107,12 +107,12 @@
   "selector": {
     "scan_type": {
       "options": {
-        "ARPSCAN": "ARP scan",
-        "NMAPDEV": "Nmap device scan",
-        "NMAP": "Nmap port scan",
-        "INTRNT": "Internet IP check",
-        "AVAHISCAN": "Avahi (mDNS) names",
-        "NBTSCAN": "NetBIOS names"
+        "arpscan": "ARP scan",
+        "nmapdev": "Nmap device scan",
+        "nmap": "Nmap port scan",
+        "intrnt": "Internet IP check",
+        "avahiscan": "Avahi (mDNS) names",
+        "nbtscan": "NetBIOS names"
       }
     }
   },

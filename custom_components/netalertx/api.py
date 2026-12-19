@@ -134,11 +134,11 @@ class NetAlertXClient:
         body = await self._request("POST", "/nettools/wakeonlan", json={"devMac": mac})
         return body.get("output") if isinstance(body, dict) else None
 
-    async def async_trigger_scan(self, scan_type: str = "ARPSCAN") -> None:
-        """Runs a scan plugin now."""
-        if scan_type not in SCAN_TYPES:
+    async def async_trigger_scan(self, scan_type: str = "arpscan") -> None:
+        """Runs a scan plugin now (arpscan, nmapdev ... in either case)."""
+        if scan_type.lower() not in SCAN_TYPES:
             raise NetAlertXError(f"Unknown scan type {scan_type}")
-        await self._request("POST", "/nettools/trigger-scan", json={"type": scan_type})
+        await self._request("POST", "/nettools/trigger-scan", json={"type": scan_type.upper()})
 
 
 def _message(body: Any) -> str | None:

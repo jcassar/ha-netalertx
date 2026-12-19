@@ -54,14 +54,14 @@ trigger_scan:
         config_entry:
           integration: netalertx
     scan_type:
-      default: ARPSCAN
+      default: arpscan
       selector:
         select:
           translation_key: scan_type
           options:
-            - ARPSCAN
-            - NMAPDEV
-            - NMAP
-            - INTRNT
-            - AVAHISCAN
-            - NBTSCAN
+            - arpscan
+            - nmapdev
+            - nmap
+            - intrnt
+            - avahiscan
+            - nbtscan

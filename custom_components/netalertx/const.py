@@ -45,8 +45,8 @@ STATUS_DOWN = "down"
 STATUS_SLEEPING = "sleeping"
 STATUS_ARCHIVED = "archived"
 
-# The scan plugins POST /nettools/trigger-scan accepts.
-SCAN_TYPES = ["ARPSCAN", "NMAPDEV", "NMAP", "INTRNT", "AVAHISCAN", "NBTSCAN"]
+# The scan plugins POST /nettools/trigger-scan accepts (NetAlertX writes them in capitals: ARPSCAN ...).
+SCAN_TYPES = ["arpscan", "nmapdev", "nmap", "intrnt", "avahiscan", "nbtscan"]
 
 # The card (frontend/netalertx-card.js), loaded in every dashboard.
 CARD_URL = "/netalertx/netalertx-card.js"
