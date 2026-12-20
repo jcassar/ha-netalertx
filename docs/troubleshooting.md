@@ -21,6 +21,10 @@ to refresh. The card loads with the integration: it needs no dashboard resource.
 **The card says "No NetAlertX is set up".** The integration is not added, or it failed to load: look at
 Settings → Devices & services → NetAlertX.
 
+**"Open in NetAlertX" doesn't open.** The links use the API's host on port 20211. If that host is a name your
+browser can't resolve (`homeassistant.local` from a PC without mDNS), set the integration's **Configure** →
+**Web UI URL** to the IP, such as `http://192.0.2.10:20211`.
+
 **The actions' buttons are missing.** They show only to Home Assistant admins.
 
 **Debug logs:** the integration's menu → **Enable debug logging**, reproduce the problem, then disable it to get

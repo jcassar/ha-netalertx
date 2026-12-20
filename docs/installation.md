@@ -38,7 +38,8 @@ Settings → Devices & services → **Add integration** → **NetAlertX**:
 The integration's **Configure** button:
 
 - **Web UI URL**: where the card's *Open in NetAlertX* links go. Empty: the API's host on port 20211. Set it when
-  NetAlertX is behind a reverse proxy.
+  NetAlertX is behind a reverse proxy, or when the API URL uses a name your browsers can't resolve (for example
+  `homeassistant.local` from a PC without mDNS): then give the IP, such as `http://192.0.2.10:20211`.
 - **Reading interval**: how often Home Assistant reads NetAlertX, 60 seconds unless changed.
 - **Recent events window**: how many hours back the card's events go, 24 unless changed.
 
