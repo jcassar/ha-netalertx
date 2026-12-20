@@ -65,6 +65,7 @@ c._admin = true;
 c.setConfig({ columns: ["mac", "last_seen"], filter: "new", title: "Network <b>" });
 ok(c._el.head.innerHTML.includes("Network &lt;b&gt;"), "title escaped");
 ok(c._el.head.innerHTML.includes('data-act="scan"'), "admins get Scan now");
+ok(c._el.head.innerHTML.includes('viewBox="0 0 512 512"'), "the header shows the NetAlertX mark");
 ok(c._el.list.innerHTML.includes("laptop") && !c._el.list.innerHTML.includes("Router"), "list follows the filter");
 ok(c._el.bulk.innerHTML.includes("ack_all"), "Acknowledge all under New, for admins");
 ok(c._el.totals.innerHTML.includes('data-filter="archived"') && c._el.totals.innerHTML.includes('class="total new on"'), "totals, active one marked");
