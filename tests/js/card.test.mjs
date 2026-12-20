@@ -104,4 +104,8 @@ cfg = e.events.at(-1).detail.config;
 ok(cfg.entry === "E2" && cfg.title === "", "instance kept, empty title kept");
 new Card().setConfig(cfg);
 ok(true, "card accepts the editor's config");
+const icons = globalThis.window.customIcons.netalertx;
+const logo = await icons.getIcon("logo");
+ok(logo && logo.path.startsWith("M") && logo.path.endsWith("Z") && logo.viewBox === "0 0 512 512", "netalertx:logo icon");
+ok((await icons.getIcon("nope")) === undefined && (await icons.getIconList())[0].name === "logo", "icon list");
 process.exit(failed ? 1 : 0);

@@ -63,6 +63,12 @@ columns: [ip, first_seen]
 list_height: 240
 ```
 
+## The NetAlertX icon
+
+The integration's mark, in one color, is the icon `netalertx:logo`. Give a NetAlertX dashboard that icon in
+Settings → Dashboards → the dashboard → **Icon**, and the sidebar shows the same mark as the integration. It works
+in any icon field (a card, a button, an entity) and is listed in the icon picker.
+
 ## Updates
 
 The card's file is served by Home Assistant without caching: after an update from the Marketplace, refresh the

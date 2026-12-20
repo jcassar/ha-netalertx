@@ -13,6 +13,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 
+import math
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -80,6 +82,71 @@ def draw_mark(size: int) -> Image.Image:
     return im.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def _f(v: float) -> str:
+    return f"{v:.1f}".rstrip("0").rstrip(".")
+
+
+def _poly(points: list[tuple[float, float]], cw: bool = True) -> str:
+    """A closed polygon, wound clockwise on screen (y down) or counterclockwise."""
+    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]))
+    if (area > 0) != cw:
+        points = points[::-1]
+    return "M" + "L".join(f"{_f(x)} {_f(y)}" for x, y in points) + "Z"
+
+
+def _rrect(x0: float, y0: float, x1: float, y1: float, r: float, cw: bool = True) -> str:
+    """A rounded rectangle, clockwise or counterclockwise."""
+    if cw:
+        return (f"M{_f(x0 + r)} {_f(y0)}H{_f(x1 - r)}A{_f(r)} {_f(r)} 0 0 1 {_f(x1)} {_f(y0 + r)}V{_f(y1 - r)}"
+                f"A{_f(r)} {_f(r)} 0 0 1 {_f(x1 - r)} {_f(y1)}H{_f(x0 + r)}A{_f(r)} {_f(r)} 0 0 1 {_f(x0)} {_f(y1 - r)}"
+                f"V{_f(y0 + r)}A{_f(r)} {_f(r)} 0 0 1 {_f(x0 + r)} {_f(y0)}Z")
+    return (f"M{_f(x0 + r)} {_f(y0)}A{_f(r)} {_f(r)} 0 0 0 {_f(x0)} {_f(y0 + r)}V{_f(y1 - r)}"
+            f"A{_f(r)} {_f(r)} 0 0 0 {_f(x0 + r)} {_f(y1)}H{_f(x1 - r)}A{_f(r)} {_f(r)} 0 0 0 {_f(x1)} {_f(y1 - r)}"
+            f"V{_f(y0 + r)}A{_f(r)} {_f(r)} 0 0 0 {_f(x1 - r)} {_f(y0)}Z")
+
+
+def _circle(x: float, y: float, r: float, cw: bool = True) -> str:
+    sweep = 1 if cw else 0
+    return (f"M{_f(x - r)} {_f(y)}A{_f(r)} {_f(r)} 0 1 {sweep} {_f(x + r)} {_f(y)}"
+            f"A{_f(r)} {_f(r)} 0 1 {sweep} {_f(x - r)} {_f(y)}Z")
+
+
+def _bar(a: tuple[float, float], b: tuple[float, float], w: float) -> str:
+    (x0, y0), (x1, y1) = a, b
+    n = math.hypot(x1 - x0, y1 - y0)
+    nx, ny = -(y1 - y0) / n * w / 2, (x1 - x0) / n * w / 2
+    return _poly([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)])
+
+
+def mark_path() -> str:
+    """The mark in one color, as one SVG path on the 512 grid (nonzero fill: holes are wound the other way).
+
+    It is the card's netalertx:logo icon, for the sidebar and anywhere Home Assistant takes an icon.
+    """
+    hub = (196, 222)
+    nodes = [(118, 142), (274, 142), (118, 302), (274, 302)]
+
+    def bolt(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        return [(330 + (x - 182) * 0.56, 112 + (y - 72) * 0.56) for x, y in points]
+
+    parts = [
+        _poly([(214, 384), (298, 384), (298, 436), (214, 436)]),
+        _rrect(140, 424, 372, 472, 24),
+        _rrect(28, 52, 484, 392, 62),
+        _rrect(62, 86, 450, 358, 34, cw=False),
+        _poly([(346, 358), (404, 358), (404, 392), (346, 392)], cw=False),  # the gap in the frame for the plug
+        _rrect(296, 344, 350, 406, 14),
+        _rrect(346, 360, 392, 372, 6),
+        _rrect(346, 378, 392, 390, 6),
+        *(_bar(hub, n, 20) for n in nodes),  # a bit wider than the color mark, for 24 px
+        _circle(*hub, 34),
+        _circle(*nodes[1], 38), _circle(*nodes[1], 30, cw=False),  # the new device's ring
+        *(_circle(x, y, 22) for x, y in nodes),
+        _poly(bolt([(262, 72), (352, 72), (298, 196), (360, 196), (196, 410), (240, 252), (182, 252)])),
+    ]
+    return "".join(parts)
+
+
 def draw_wordmark(theme: str) -> Image.Image:
     """The banner: the mark, the name and what it does."""
     w, h = 2048, 512
@@ -103,7 +170,11 @@ def main() -> None:
     draw_mark(512).save(brand / "icon@2x.png", optimize=True)
     draw_wordmark("light").save(images / "logo_wordmark.png", optimize=True)
     draw_wordmark("dark").save(images / "logo_wordmark_dark.png", optimize=True)
-    for path in (brand / "icon.png", brand / "icon@2x.png", images / "logo_wordmark.png", images / "logo_wordmark_dark.png"):
+    card = ROOT / "custom_components" / "netalertx" / "frontend" / "netalertx-card.js"
+    text = card.read_text(encoding="utf-8")
+    text = re.sub(r'^const NAX_LOGO_PATH = ".*";$', f'const NAX_LOGO_PATH = "{mark_path()}";', text, count=1, flags=re.M)
+    card.write_text(text, encoding="utf-8", newline="\n")
+    for path in (card, brand / "icon.png", brand / "icon@2x.png", images / "logo_wordmark.png", images / "logo_wordmark_dark.png"):
         print(path.relative_to(ROOT))
 
 

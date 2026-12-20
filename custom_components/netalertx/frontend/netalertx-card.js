@@ -779,5 +779,16 @@ if (!customElements.get("netalertx-card")) {
   });
 }
 
+// The integration's mark in one color, as the icon netalertx:logo: a dashboard's sidebar icon, or any icon field.
+// The path comes from tools/gen_logo.py (mark_path), which rewrites the line below.
+const NAX_LOGO_PATH = "M214 384L298 384L298 436L214 436ZM164 424H348A24 24 0 0 1 372 448V448A24 24 0 0 1 348 472H164A24 24 0 0 1 140 448V448A24 24 0 0 1 164 424ZM90 52H422A62 62 0 0 1 484 114V330A62 62 0 0 1 422 392H90A62 62 0 0 1 28 330V114A62 62 0 0 1 90 52ZM96 86A34 34 0 0 0 62 120V324A34 34 0 0 0 96 358H416A34 34 0 0 0 450 324V120A34 34 0 0 0 416 86ZM346 392L404 392L404 358L346 358ZM310 344H336A14 14 0 0 1 350 358V392A14 14 0 0 1 336 406H310A14 14 0 0 1 296 392V358A14 14 0 0 1 310 344ZM352 360H386A6 6 0 0 1 392 366V366A6 6 0 0 1 386 372H352A6 6 0 0 1 346 366V366A6 6 0 0 1 352 360ZM352 378H386A6 6 0 0 1 392 384V384A6 6 0 0 1 386 390H352A6 6 0 0 1 346 384V384A6 6 0 0 1 352 378ZM188.8 229L110.8 149L125.2 135L203.2 215ZM188.8 215L266.8 135L281.2 149L203.2 229ZM203.2 229L125.2 309L110.8 295L188.8 215ZM203.2 215L281.2 295L266.8 309L188.8 229ZM162 222A34 34 0 1 1 230 222A34 34 0 1 1 162 222ZM236 142A38 38 0 1 1 312 142A38 38 0 1 1 236 142ZM244 142A30 30 0 1 0 304 142A30 30 0 1 0 244 142ZM96 142A22 22 0 1 1 140 142A22 22 0 1 1 96 142ZM252 142A22 22 0 1 1 296 142A22 22 0 1 1 252 142ZM96 302A22 22 0 1 1 140 302A22 22 0 1 1 96 302ZM252 302A22 22 0 1 1 296 302A22 22 0 1 1 252 302ZM374.8 112L425.2 112L395 181.4L429.7 181.4L337.8 301.3L362.5 212.8L330 212.8Z";
+window.customIcons = window.customIcons || {};
+if (!window.customIcons.netalertx) {
+  window.customIcons.netalertx = {
+    getIcon: async (name) => (name === "logo" ? { path: NAX_LOGO_PATH, viewBox: "0 0 512 512" } : undefined),
+    getIconList: async () => [{ name: "logo", keywords: ["netalertx", "network"] }],
+  };
+}
+
 // For the tests (Node); harmless in the browser.
-if (typeof globalThis !== "undefined") globalThis.__netalertx = { naxDevices, naxColumns, naxIpKey, naxEventLook, naxInFilter };
+if (typeof globalThis !== "undefined") globalThis.__netalertx = { naxDevices, naxColumns, naxIpKey, naxEventLook, naxInFilter, NAX_LOGO_PATH };

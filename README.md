@@ -37,7 +37,8 @@ Talks straight to your own NetAlertX, with its API token. No cloud, no YAML.
 new and down; tap a count to list just those. Search by name, IP, MAC or vendor; sort by status, name, IP or
 last seen. New devices are highlighted and listed first, down ones marked in red. The recent events
 (connected, disconnected, new device, device down, IP changed) sit below. It comes with the integration, and its
-visual editor sets everything: no YAML, nothing to add by hand.
+visual editor sets everything: no YAML, nothing to add by hand. Give its dashboard the icon `netalertx:logo` and
+the sidebar shows the integration's mark.
 [The card](https://github.com/jcassar/ha-netalertx/blob/main/docs/card.md)
 
 <p align="center">
