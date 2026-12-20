@@ -72,10 +72,11 @@ const NAX_ICONS = {
 const nesc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// The integration's mark in one color (the card's header, and the icon netalertx:logo below).
+// The integration's mark in one color: the icon netalertx:logo below (the sidebar, any icon field).
 // The path comes from tools/gen_logo.py (mark_path), which rewrites the line below.
 const NAX_LOGO_PATH = "M214 384L298 384L298 436L214 436ZM164 424H348A24 24 0 0 1 372 448V448A24 24 0 0 1 348 472H164A24 24 0 0 1 140 448V448A24 24 0 0 1 164 424ZM90 52H422A62 62 0 0 1 484 114V330A62 62 0 0 1 422 392H90A62 62 0 0 1 28 330V114A62 62 0 0 1 90 52ZM96 86A34 34 0 0 0 62 120V324A34 34 0 0 0 96 358H416A34 34 0 0 0 450 324V120A34 34 0 0 0 416 86ZM346 392L404 392L404 358L346 358ZM310 344H336A14 14 0 0 1 350 358V392A14 14 0 0 1 336 406H310A14 14 0 0 1 296 392V358A14 14 0 0 1 310 344ZM352 360H386A6 6 0 0 1 392 366V366A6 6 0 0 1 386 372H352A6 6 0 0 1 346 366V366A6 6 0 0 1 352 360ZM352 378H386A6 6 0 0 1 392 384V384A6 6 0 0 1 386 390H352A6 6 0 0 1 346 384V384A6 6 0 0 1 352 378ZM188.8 229L110.8 149L125.2 135L203.2 215ZM188.8 215L266.8 135L281.2 149L203.2 229ZM203.2 229L125.2 309L110.8 295L188.8 215ZM203.2 215L281.2 295L266.8 309L188.8 229ZM162 222A34 34 0 1 1 230 222A34 34 0 1 1 162 222ZM236 142A38 38 0 1 1 312 142A38 38 0 1 1 236 142ZM244 142A30 30 0 1 0 304 142A30 30 0 1 0 244 142ZM96 142A22 22 0 1 1 140 142A22 22 0 1 1 96 142ZM252 142A22 22 0 1 1 296 142A22 22 0 1 1 252 142ZM96 302A22 22 0 1 1 140 302A22 22 0 1 1 96 302ZM252 302A22 22 0 1 1 296 302A22 22 0 1 1 252 302ZM374.8 112L425.2 112L395 181.4L429.7 181.4L337.8 301.3L362.5 212.8L330 212.8Z";
-const naxLogo = () => `<svg viewBox="0 0 512 512" aria-hidden="true"><path d="${NAX_LOGO_PATH}"/></svg>`;
+// The mark in color, for the card's header (from tools/gen_logo.py, mark_svg).
+const NAX_LOGO_SVG = '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect x="214" y="384" width="84" height="52" fill="#1565b0"/><rect x="140" y="424" width="232" height="48" rx="24" fill="#1565b0"/><rect x="28" y="52" width="456" height="340" rx="62" fill="#8dc63f"/><rect x="62" y="86" width="388" height="272" rx="34" fill="#ffffff"/><line x1="196" y1="222" x2="118" y2="142" stroke="#2f73ba" stroke-width="12"/><line x1="196" y1="222" x2="274" y2="142" stroke="#2f73ba" stroke-width="12"/><line x1="196" y1="222" x2="118" y2="302" stroke="#2f73ba" stroke-width="12"/><line x1="196" y1="222" x2="274" y2="302" stroke="#2f73ba" stroke-width="12"/><circle cx="196" cy="222" r="34" fill="#0057aa"/><circle cx="274" cy="142" r="30" fill="none" stroke="#8dc63f" stroke-width="8"/><circle cx="118" cy="142" r="22" fill="#1565b0"/><circle cx="274" cy="142" r="22" fill="#8dc63f"/><circle cx="118" cy="302" r="22" fill="#1565b0"/><circle cx="274" cy="302" r="22" fill="#1565b0"/><rect x="346" y="352" width="58" height="46" fill="#ffffff"/><rect x="296" y="344" width="54" height="62" rx="14" fill="#8dc63f"/><rect x="346" y="360" width="46" height="12" rx="6" fill="#8dc63f"/><rect x="346" y="378" width="46" height="12" rx="6" fill="#8dc63f"/><polygon points="374.8,112 425.2,112 395,181.4 429.7,181.4 337.8,301.3 362.5,212.8 330,212.8" fill="#1565b0"/><polygon points="374.8,112 401.7,112 369.2,191.5 330,212.8" fill="#2f73ba"/></svg>';
 const nicon = (name, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${NAX_ICONS[name]}"/></svg>`;
 
 /** The icon and color of an event type (Connected, Disconnected, New Device, Device Down, IP Changed ...). */
@@ -275,7 +276,7 @@ class NetAlertXCard extends HTMLElement {
         .head { display: flex; align-items: center; gap: 8px; padding: 12px 16px 4px; }
         .head .title { flex: 1; font-size: 1.25rem; font-weight: 500; color: var(--ha-card-header-color, var(--primary-text-color)); display: flex; align-items: center; gap: 8px; min-width: 0; }
         .head .title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .head .title svg { width: 24px; height: 24px; color: var(--state-icon-color, var(--primary-color)); }
+        .head .title svg.logo { width: 28px; height: 28px; }
         .iconbtn { background: none; border: none; color: var(--secondary-text-color); cursor: pointer; padding: 6px; border-radius: 50%; display: inline-flex; text-decoration: none; }
         .iconbtn:hover { background: var(--secondary-background-color); color: var(--primary-text-color); }
         .iconbtn svg { width: 20px; height: 20px; }
@@ -373,7 +374,7 @@ class NetAlertXCard extends HTMLElement {
     const admin = this._admin;
     const ui = data?.ui_url;
     el.head.innerHTML = `
-      <div class="title">${naxLogo()}<span>${nesc(c.title ?? "NetAlertX")}</span></div>
+      <div class="title">${NAX_LOGO_SVG}<span>${nesc(c.title ?? "NetAlertX")}</span></div>
       ${admin && data ? `<button class="iconbtn" data-act="scan" title="Scan now">${nicon("radar")}</button>` : ""}
       ${ui ? `<a class="iconbtn" href="${nesc(ui)}" target="_blank" rel="noopener noreferrer" title="Open NetAlertX">${nicon("open")}</a>` : ""}`;
     el.head.hidden = !c.title && !admin && !ui;

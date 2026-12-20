@@ -147,6 +147,44 @@ def mark_path() -> str:
     return "".join(parts)
 
 
+def _hex(c: tuple[int, int, int, int]) -> str:
+    return "#%02x%02x%02x" % c[:3]
+
+
+def mark_svg() -> str:
+    """The mark in color as an SVG, the same shapes as draw_mark: the card's header shows it."""
+    hub = (196, 222)
+    nodes = [(118, 142), (274, 142), (118, 302), (274, 302)]
+
+    def bolt(points: list[tuple[float, float]]) -> str:
+        return " ".join(f"{_f(330 + (x - 182) * 0.56)},{_f(112 + (y - 72) * 0.56)}" for x, y in points)
+
+    def rect(x0: float, y0: float, x1: float, y1: float, color: tuple, r: float = 0) -> str:
+        rx = f' rx="{_f(r)}"' if r else ""
+        return f'<rect x="{_f(x0)}" y="{_f(y0)}" width="{_f(x1 - x0)}" height="{_f(y1 - y0)}"{rx} fill="{_hex(color)}"/>'
+
+    parts = [
+        rect(214, 384, 298, 436, BLUE_STAND),
+        rect(140, 424, 372, 472, BLUE_STAND, 24),
+        rect(28, 52, 484, 392, GREEN, 62),
+        rect(62, 86, 450, 358, PAGE, 34),
+        *(f'<line x1="{hub[0]}" y1="{hub[1]}" x2="{x}" y2="{y}" stroke="{_hex(BLUE_LIGHT)}" stroke-width="12"/>'
+          for x, y in nodes),
+        f'<circle cx="{hub[0]}" cy="{hub[1]}" r="34" fill="{_hex(BLUE)}"/>',
+        f'<circle cx="{nodes[1][0]}" cy="{nodes[1][1]}" r="30" fill="none" stroke="{_hex(GREEN)}" stroke-width="8"/>',
+        *(f'<circle cx="{x}" cy="{y}" r="22" fill="{_hex(GREEN if i == 1 else BLUE_STAND)}"/>'
+          for i, (x, y) in enumerate(nodes)),
+        rect(346, 352, 404, 398, PAGE),
+        rect(296, 344, 350, 406, GREEN, 14),
+        rect(346, 360, 392, 372, GREEN, 6),
+        rect(346, 378, 392, 390, GREEN, 6),
+        f'<polygon points="{bolt([(262, 72), (352, 72), (298, 196), (360, 196), (196, 410), (240, 252), (182, 252)])}" '
+        f'fill="{_hex(BLUE_STAND)}"/>',
+        f'<polygon points="{bolt([(262, 72), (310, 72), (252, 214), (182, 252)])}" fill="{_hex(BLUE_LIGHT)}"/>',
+    ]
+    return '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true">' + "".join(parts) + "</svg>"
+
+
 def draw_wordmark(theme: str) -> Image.Image:
     """The banner: the mark, the name and what it does."""
     w, h = 2048, 512
@@ -172,6 +210,7 @@ def main() -> None:
     draw_wordmark("dark").save(images / "logo_wordmark_dark.png", optimize=True)
     card = ROOT / "custom_components" / "netalertx" / "frontend" / "netalertx-card.js"
     text = card.read_text(encoding="utf-8")
+    text = re.sub(r"^const NAX_LOGO_SVG = '.*';$", f"const NAX_LOGO_SVG = '{mark_svg()}';", text, count=1, flags=re.M)
     text = re.sub(r'^const NAX_LOGO_PATH = ".*";$', f'const NAX_LOGO_PATH = "{mark_path()}";', text, count=1, flags=re.M)
     card.write_text(text, encoding="utf-8", newline="\n")
     for path in (card, brand / "icon.png", brand / "icon@2x.png", images / "logo_wordmark.png", images / "logo_wordmark_dark.png"):
